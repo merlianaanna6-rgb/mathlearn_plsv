@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isTeacher() {
+      // Ganti TEACHER_UID dengan UID akun guru dari Firebase Authentication.
+      return request.auth != null && request.auth.uid in ['TEACHER_UID'];
+    }
+    match /studentReports/{studentUid} {
+      // Siswa hanya dapat membuat/memperbarui dokumen miliknya sendiri.
+      allow create, update: if request.auth != null
+        && request.auth.uid == studentUid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.student.name is string
+        && request.resource.data.student.studentClass is string;
+      // Hanya pemilik dokumen atau guru terdaftar yang boleh membaca.
+      allow get: if request.auth != null && (request.auth.uid == studentUid || isTeacher());
+      allow list: if isTeacher();
+      allow delete: if isTeacher();
+    }
+  }
+}
