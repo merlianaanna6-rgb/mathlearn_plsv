@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dasbor Guru: Neraca Aljabar</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f6;--fg:#14232b;--mut:#5b6b73;--card:#fff;--bd:#d3dedf;--un:#137a7f;--bad:#c8412f;--ok:#17803d;--bag:#e8a317;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--fg:#e7f0f1;--mut:#92a5ab;--card:#172830;--bd:#2c424a;--un:#4cc3c8;--bad:#ef7a68;--ok:#58d08a;--bag:#f2b53a}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--fg:#e7f0f1;--mut:#92a5ab;--card:#172830;--bd:#2c424a;--un:#4cc3c8;--bad:#ef7a68;--ok:#58d08a;--bag:#f2b53a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px}
+h1{font:700 1.5rem/1.2 "Trebuchet MS",system-ui,sans-serif;margin:4px 0}h2{font-size:1.05rem;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer;background:var(--un);color:#fff;border-color:var(--un);font-weight:600}button.g{background:transparent;color:var(--fg);border-color:var(--bd)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bag);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.st b{display:block;font-size:1.8rem;line-height:1.2}
+.mut{color:var(--mut);font-size:.9rem}.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}td.fl{white-space:normal;color:var(--bad)}
+.q{border-left:3px solid var(--un);padding:2px 10px;margin:8px 0}
+</style></head><body><main>
+<h1>Dasbor Guru</h1>
+<p class="mut">Ringkasan aktivitas siswa dari Google Sheets. Data hanya memuat kode siswa pseudonim.</p>
+<div class="card row">
+<label>Kunci guru <input id="key" type="password" autocomplete="off"></label>
+<label>Kelas <select id="cls"><option value="">Semua</option></select></label>
+<button id="ld">Muat data</button><button id="dl" class="g">Unduh CSV</button>
+<label><input type="checkbox" id="au"> Perbarui tiap 30 detik</label>
+</div>
+<p id="msg" role="status"></p>
+<div class="grid" id="sum"></div>
+<div class="card"><h2>Siswa</h2><div class="w"><table id="tb"></table></div></div>
+<div class="card"><h2>Refleksi siswa</h2><div id="rf" class="mut">Belum ada.</div></div>
+</main>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),EP=(window.CFG||{}).ENDPOINT;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let head=[],rows=[];
+const msg=t=>$('#msg').textContent=t;
+async function load(){
+ if(!EP){msg('Isi ENDPOINT di config.js terlebih dahulu.');return}
+ try{const r=await fetch(EP+'?key='+encodeURIComponent($('#key').value)),j=await r.json();
+  if(j.error){msg('Kunci guru salah atau akses ditolak.');return}
+  head=j.head;rows=j.rows.map(a=>Object.fromEntries(head.map((h,i)=>[h,String(a[i])])));
+  const cur=$('#cls').value,ks=[...new Set(rows.map(r=>r.kelas))].sort();
+  $('#cls').innerHTML='<option value="">Semua</option>'+ks.map(k=>'<option>'+esc(k)+'</option>').join('');$('#cls').value=ks.includes(cur)?cur:'';
+  render();msg('Dimuat: '+rows.length+' peristiwa.')}
+ catch(e){msg('Gagal memuat. Periksa URL Web App dan pengaturan aksesnya.')}}
+function stats(rs){const m={};rs.forEach(r=>{const o=m[r.kode]||(m[r.kode]={kode:r.kode,kelas:r.kelas,n:0,sel:0,dg:0,bt:0,sr:0,rf:0,last:''});o.n++;const a=r.aksi;
+ if(a=='solved')o.sel++;else if(a=='guess')o.dg++;else if(/^(op_both|mul_both|div_both)$/.test(a))o.bt++;else if(/^(op_one|muldiv_one)$/.test(a))o.sr++;else if(a.startsWith('reflect_'))o.rf++;
+ if(r.waktu>o.last)o.last=r.waktu});
+ return Object.values(m).map(o=>{const f=[],t=o.bt+o.sr;
+  if(t>=5&&o.sr/t>.3)f.push('Sering mengoperasi satu ruas');
+  if(o.dg>=5&&o.dg>=2*o.bt)f.push('Cenderung menebak, belum beralih ke operasi');
+  if(o.n>=20&&o.sel==0)f.push('Belum ada soal selesai');
+  o.pct=t?Math.round(100*o.bt/t):null;o.f=f;return o})}
+function render(){
+ const rs=rows.filter(r=>!$('#cls').value||r.kelas==$('#cls').value),S=stats(rs).sort((a,b)=>b.f.length-a.f.length||a.kode.localeCompare(b.kode));
+ const P=S.filter(o=>o.pct!==null),avg=P.length?Math.round(P.reduce((a,o)=>a+o.pct,0)/P.length):'-';
+ const c=(l,v)=>'<div class="card st"><span class="mut">'+l+'</span><b>'+v+'</b></div>';
+ $('#sum').innerHTML=c('Siswa aktif',S.length)+c('Soal selesai',S.reduce((a,o)=>a+o.sel,0))+c('Operasi seimbang (rata-rata)',avg==='-'?'-':avg+'%')+c('Perlu perhatian',S.filter(o=>o.f.length).length);
+ $('#tb').innerHTML='<tr><th>Kode</th><th>Kelas</th><th>Peristiwa</th><th>Selesai</th><th>Dugaan</th><th>Op. seimbang</th><th>Satu ruas</th><th>% seimbang</th><th>Catatan</th></tr>'+
+  S.map(o=>'<tr><td>'+esc(o.kode)+'</td><td>'+esc(o.kelas)+'</td><td>'+o.n+'</td><td>'+o.sel+'</td><td>'+o.dg+'</td><td>'+o.bt+'</td><td>'+o.sr+'</td><td>'+(o.pct===null?'-':o.pct+'%')+'</td><td class="fl">'+esc(o.f.join('; '))+'</td></tr>').join('');
+ const L={reflect_r1:'Mengapa neraca miring',reflect_r2:'Beda x dan angka biasa',reflect_r3:'Cara tercepat'},R=rs.filter(r=>r.aksi.startsWith('reflect_'));
+ $('#rf').innerHTML=R.length?R.map(r=>'<div class="q"><span class="mut">'+esc(r.kode)+' · '+esc(L[r.aksi]||r.aksi)+'</span><br>'+esc(r.detail)+'</div>').join(''):'Belum ada.'}
+$('#ld').onclick=load;$('#cls').onchange=render;
+setInterval(()=>{if($('#au').checked)load()},30000);
+$('#dl').onclick=()=>{if(!rows.length){msg('Muat data dulu.');return}
+ const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const t=head.join(',')+'\n'+rows.map(r=>head.map(h=>q(r[h])).join(',')).join('\n'),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='neraca-aljabar-log.csv';a.click()};
+</script></body></html>

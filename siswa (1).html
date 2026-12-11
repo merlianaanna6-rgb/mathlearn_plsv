@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neraca Aljabar: dari Hitungan ke Aljabar</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f6;--fg:#14232b;--mut:#5b6b73;--card:#fff;--bd:#d3dedf;--bag:#e8a317;--un:#137a7f;--bad:#c8412f;--ok:#17803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--fg:#e7f0f1;--mut:#92a5ab;--card:#172830;--bd:#2c424a;--bag:#f2b53a;--un:#4cc3c8;--bad:#ef7a68;--ok:#58d08a}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--fg:#e7f0f1;--mut:#92a5ab;--card:#172830;--bd:#2c424a;--bag:#f2b53a;--un:#4cc3c8;--bad:#ef7a68;--ok:#58d08a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:14px}
+h1{font:700 1.5rem/1.2 "Trebuchet MS",system-ui,sans-serif;margin:4px 0}
+h2{font-size:1.05rem;margin:0 0 6px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer;background:var(--un);color:#fff;border-color:var(--un);font-weight:600}
+button.g{background:transparent;color:var(--fg);border-color:var(--bd)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--bag);outline-offset:1px}
+input[type=text]{width:90px}textarea{width:100%;min-height:60px}
+.eq{font:700 1.7rem/1.3 "Trebuchet MS",system-ui,sans-serif;text-align:center;margin:4px 0;overflow-wrap:anywhere}
+.scale{position:relative;height:250px;max-width:600px;margin:4px auto}
+.post{position:absolute;left:50%;top:70px;width:8px;height:175px;background:var(--mut);transform:translateX(-50%);border-radius:4px}
+.beam{position:absolute;left:4%;right:4%;top:68px;height:8px;background:var(--fg);border-radius:4px;transition:transform .5s}
+.pan{position:absolute;width:45%;min-height:76px;border:3px solid var(--fg);border-top:0;border-radius:0 0 44px 44px;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;padding:6px 8px 10px;background:var(--card);transition:top .5s}
+.pan.l{left:0}.pan.r{right:0}
+.bag{width:28px;height:28px;border-radius:50%;background:var(--bag);color:#14232b;font:700 12px/28px sans-serif;text-align:center}
+.bag.n{background:transparent;border:2px dashed var(--bag);color:var(--bag);line-height:24px}
+.u{width:14px;height:14px;border-radius:3px;background:var(--un)}
+.u.n{background:transparent;border:2px dashed var(--un)}
+.chip{padding:2px 9px;border-radius:12px;background:var(--bd);font-weight:700;font-size:.85rem}
+#st{display:none;font-weight:700;text-align:center}
+ol{margin:0;padding-left:22px}li.w{color:var(--bad)}
+#msg{min-height:1.5em;font-weight:600}
+#lg{font:12px/1.3 monospace;min-height:90px;display:none}
+#nl{color:var(--fg);max-width:640px;display:block;margin:auto}
+@media(prefers-reduced-motion:reduce){.beam,.pan{transition:none}}
+</style></head><body><main>
+<h1>Neraca Aljabar</h1>
+<p class="mut">Tidak ada urutan yang wajib diikuti. Coba apa saja pada neraca, lihat apa yang terjadi, lalu cari cara agar satu kantong <b>x</b> berdiri sendiri. Kantong berisi x balok, beratnya dirahasiakan. Bentuk putus-putus berarti jumlah negatif.</p>
+
+<div class="card">
+<div class="row">
+<label>Kode siswa <input id="code" type="text" placeholder="kode dari gurumu" autocomplete="off"></label>
+<label>Kelas <input id="cls" type="text" placeholder="mis. 7A" autocomplete="off"></label>
+<label>Tingkat <select id="lv">
+<option value="1">1. ax + b = c</option>
+<option value="2">2. dengan bilangan negatif</option>
+<option value="3">3. kantong di kedua sisi</option>
+<option value="4">4. jawaban pecahan</option>
+<option value="9">Soal buatan sendiri</option></select></label>
+<button id="nw">Soal baru</button><button id="rs" class="g">Ulangi soal ini</button>
+</div>
+<div class="row" id="own" style="display:none;margin-top:8px">
+<span>(</span><input id="oa" type="text" value="2"> x +<input id="ob" type="text" value="3"> ) =
+<input id="oc" type="text" value="1"> x +<input id="od" type="text" value="9"><button id="go">Pakai soal ini</button>
+</div>
+</div>
+
+<div class="card">
+<p class="mut" id="story"></p>
+<div class="eq" id="eq"></div>
+<div id="st"></div>
+<div class="scale" id="sc"><div class="post"></div><div class="beam" id="bm"></div>
+<div class="pan l" id="pl"></div><div class="pan r" id="pr"></div></div>
+<label class="mut"><input type="checkbox" id="hide"> Sembunyikan neraca (hanya simbol)</label>
+</div>
+
+<div class="card">
+<h2>Lakukan sesuatu pada neraca</h2>
+<div class="row">
+<select id="act"><option value="t">Tambah</option><option value="k">Kurangi</option></select>
+<input id="amt" type="text" value="1" aria-label="Jumlah">
+<select id="item"><option value="u">balok</option><option value="x">kantong (x)</option></select>
+<select id="side"><option value="b">di kedua ruas</option><option value="L">di ruas kiri saja</option><option value="R">di ruas kanan saja</option></select>
+<button id="ap">Lakukan</button>
+</div>
+<div class="row" style="margin-top:8px">
+<span>Atau</span><select id="md"><option value="m">kalikan</option><option value="d">bagi</option></select>
+<input id="kv" type="text" value="2" aria-label="Pengali atau pembagi">
+<span>untuk</span><span class="mut">(ruas sesuai pilihan di atas)</span><button id="mp">Lakukan</button>
+<button id="un" class="g">Batalkan langkah</button>
+</div>
+<div class="row" style="margin-top:8px">
+<span>Punya dugaan? x =</span><input id="gs" type="text" value="" aria-label="Dugaan x">
+<button id="gc" class="g">Uji dugaan</button></div>
+<p id="msg"></p>
+</div>
+
+<div class="card"><h2>Garis bilangan</h2><p class="mut" id="nlt">Isi dugaan x lalu tekan Uji dugaan: lompatan tiap ruas tampil di garis bilangan, juga ke arah negatif. Garis atas = ruas kiri, garis bawah = ruas kanan.</p><svg id="nl" viewBox="0 0 600 220" width="100%" role="img" aria-label="Garis bilangan"></svg><div class="row"><button id="bk" class="g">Tunjukkan jalan mundur</button></div></div>
+<div class="card"><h2>Langkahmu</h2><ol id="hs"><li class="mut">Belum ada langkah.</li></ol></div>
+
+<div class="card"><h2>Refleksi dengan kata-katamu sendiri</h2>
+<p class="mut">Mengapa neraca miring saat kamu mengubah satu ruas saja?</p><textarea id="r1"></textarea>
+<p class="mut">Apa bedanya x dengan angka biasa? Bagaimana kamu menemukan nilainya?</p><textarea id="r2"></textarea>
+<p class="mut">Cara apa yang menurutmu paling cepat, dan kapan cara itu tidak berhasil?</p><textarea id="r3"></textarea>
+<div class="row"><button id="sv">Simpan refleksi</button></div></div>
+
+<p class="mut" id="sy"></p>
+</main>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const k=gcd(n,d)||1;return[n/k,d/k]};
+const ad=(p,q)=>F(p[0]*q[1]+q[0]*p[1],p[1]*q[1]),ml=(p,q)=>F(p[0]*q[0],p[1]*q[0]*0+p[1]*q[1]);
+const dv=(p,q)=>F(p[0]*q[1],p[1]*q[0]),vl=p=>p[0]/p[1];
+const fs=p=>p[1]==1?''+p[0]:p[0]+'/'+p[1];
+const pf=s=>{const m=String(s).trim().split('/');const a=+m[0],b=m.length>1?+m[1]:1;
+ if(!isFinite(a)||!isFinite(b)||b===0||m[0]===''||!Number.isInteger(a)||!Number.isInteger(b))return null;return F(a,b)};
+let E,E0,X,stack=[],steps=[],log=[],init='',started=0;
+const cp=e=>({L:[e.L[0].slice(),e.L[1].slice()],R:[e.R[0].slice(),e.R[1].slice()]});
+function side(s){const a=s[0],b=s[1],A=vl(a),B=vl(b);let t='';
+ if(A)t+=(A==1?'':A==-1?'−':fs(a).replace('-','−'))+'x';
+ if(B||!A)t+=(A&&B>0?' + ':A&&B<0?' − ':B<0?'−':'')+fs(A&&B<0||!A&&B<0?F(-b[0],b[1]):b);
+ return t}
+const eqs=e=>side(e.L)+' = '+side(e.R);
+const ev=(s,x)=>ad(ml(s[0],x),s[1]);
+const tilt=()=>{const l=ev(E.L,X),r=ev(E.R,ml(F(1),F(1)).length?X:X);return ad(l,ml(F(-1),ev(E.R,X)))};
+const bal=()=>tilt()[0]===0;
+let pend=[],seq=0;const ENDPOINT=(window.CFG&&CFG.ENDPOINT)||'';
+function rec(type,detail){
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const code=$('#code').value.trim()||'tanpa-kode';
+ const row=[code+'-'+Date.now().toString(36)+'-'+(seq++),new Date().toISOString(),$('#cls').value.trim()||'-',code,$('#lv').value,init,type,String(detail),eqs(E),bal()?'1':'0'];
+ log.push(row.map(q).join(','));if(ENDPOINT){pend.push(row);if(pend.length>=10)flush()}}
+function flush(){if(!ENDPOINT||!pend.length)return;const rows=pend.splice(0);
+ try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows}),keepalive:true}).catch(()=>{pend=rows.concat(pend)})}catch(e){pend=rows.concat(pend)}}
+setInterval(flush,8000);addEventListener('pagehide',flush);
+function chips(s){const a=vl(s[0]),b=vl(s[1]);let h='';
+ if(Number.isInteger(a)&&Math.abs(a)<=6)for(let i=0;i<Math.abs(a);i++)h+='<div class="bag'+(a<0?' n':'')+'">'+(a<0?'−':'')+'x</div>';
+ else if(a)h+='<span class="chip">'+fs(s[0]).replace('-','−')+' x</span>';
+ if(Number.isInteger(b)&&Math.abs(b)<=10)for(let i=0;i<Math.abs(b);i++)h+='<div class="u'+(b<0?' n':'')+'"></div>';
+ else if(b)h+='<span class="chip">'+fs(s[1]).replace('-','−')+'</span>';
+ return h||'<span class="chip">kosong</span>'}
+function draw(){
+ $('#eq').textContent=eqs(E);
+ $('#sc').style.display=$('#hide').checked?'none':'block';
+ $('#pl').innerHTML=chips(E.L);$('#pr').innerHTML=chips(E.R);
+ const t=vl(tilt()),ang=Math.max(-12,Math.min(12,t*1.2)),off=Math.sin(ang*Math.PI/180)*250;
+ $('#bm').style.transform='rotate('+(-ang)+'deg)';
+ $('#pl').style.top=(84+off)+'px';$('#pr').style.top=(84-off)+'px';
+ const st=$('#st');st.style.display=bal()?'none':'block';
+ st.textContent=t>0?'Neraca miring ke kiri: ruas kiri lebih berat.':'Neraca miring ke kanan: ruas kanan lebih berat.';
+ $('#hs').innerHTML=steps.length?steps.map(s=>'<li'+(s.w?' class="w"':'')+'>'+s.t+'</li>').join(''):'<li class="mut">Belum ada langkah.</li>'}
+function msg(t,ok){const m=$('#msg');m.textContent=t;m.style.color=ok?'var(--ok)':'var(--fg)'}
+function start(a,b,c,d){
+ E={L:[F(a),F(b)],R:[F(c),F(d)]};
+ if(a===c){msg('Ruas kiri dan kanan memiliki jumlah x yang sama. Ganti angkanya agar ada satu nilai x.');return false}
+ X=dv(F(d-b),F(a-c));E0=cp(E);init=eqs(E);stack=[];steps=[];
+ $('#story').textContent=(c===0&&a>0&&b>=0&&d>0)?'Satu kantong berisi x balok. '+a+' kantong dan '+b+' balok seimbang dengan '+d+' balok. Berapa x?':'Satu kantong berisi x balok. Temukan nilai x yang membuat kedua ruas seimbang.';
+ msg('');$('#gs').value='';$('#nl').innerHTML='';rec('item_start',init);draw();return true}
+function gen(l){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,c,x;
+ if(l=='1'){a=r(2,5);x=r(1,9);b=r(1,9);return[a,b,0,a*x+b]}
+ if(l=='2'){a=r(2,5);x=r(1,9);b=-r(1,9);return[a,b,0,a*x+b]}
+ if(l=='3'){c=r(1,3);a=c+r(1,4);x=r(1,8);b=r(1,9);return[a,b,c,(a-c)*x+b]}
+ a=r(2,5);b=r(1,9);do{c=b+r(1,20)}while((c-b)%a==0);return[a,b,0,c]}
+function newItem(){const l=$('#lv').value;$('#own').style.display=l=='9'?'flex':'none';
+ if(l!='9')start(...gen(l))}
+function snap(label,type,detail){
+ const w=!bal();steps.push({t:label+' → '+eqs(E)+(w?' (tidak seimbang)':''),w});rec(type,detail);draw();check()}
+function check(){const one=(e)=>vl(e.L[0])==1&&vl(e.L[1])==0&&vl(e.R[0])==0;
+ const o2=(e)=>vl(e.R[0])==1&&vl(e.R[1])==0&&vl(e.L[0])==0;
+ if(bal()&&(one(E)||o2(E))){const v=one(E)?E.R[1]:E.L[1];
+  msg('x = '+fs(v).replace('-','−')+'. Ujilah dengan menggantinya ke soal awal: kiri = '+fs(ev(E0.L,v))+', kanan = '+fs(ev(E0.R,v))+'.',true);rec('solved',fs(v))}}
+function apply(){const n=pf($('#amt').value);if(!n||vl(n)<=0){msg('Isi jumlah dengan bilangan bulat atau pecahan positif, mis. 3 atau 1/2.');return}
+ stack.push(cp(E));const sg=$('#act').value=='t'?1:-1,i=$('#item').value=='x'?0:1,s=$('#side').value;
+ const d=ml(n,F(sg));(s=='b'?['L','R']:[s]).forEach(k=>E[k][i]=ad(E[k][i],d));
+ snap(($('#act').value=='t'?'Tambah ':'Kurangi ')+fs(n)+' '+($('#item').options[$('#item').selectedIndex].text)+' '+($('#side').options[$('#side').selectedIndex].text),s=='b'?'op_both':'op_one',($('#act').value+' '+fs(n)+' '+$('#item').value+' '+s))}
+function muldiv(){const k=pf($('#kv').value);if(!k||vl(k)==0){msg('Isi dengan bilangan bukan nol, mis. 2 atau 1/3.');return}
+ stack.push(cp(E));const m=$('#md').value=='m',s=$('#side').value,f=m?k:dv(F(1),k);
+ (s=='b'?['L','R']:[s]).forEach(q=>{E[q][0]=ml(E[q][0],f);E[q][1]=ml(E[q][1],f)});
+ snap((m?'Kalikan ':'Bagi ')+fs(k)+' '+($('#side').options[$('#side').selectedIndex].text),s=='b'?(m?'mul_both':'div_both'):'muldiv_one',$('#md').value+' '+fs(k)+' '+s)}
+function undo(){if(!stack.length)return;E=stack.pop();steps.pop();rec('undo','');msg('');draw()}
+function guess(){const g=pf($('#gs').value);if(!g){msg('Isi dugaan dengan bilangan, mis. 4 atau 3/2.');return}
+ const l=ev(E0.L,g),r=ev(E0.R,g),same=l[0]===r[0]&&l[1]===r[1];
+ msg('Jika x = '+fs(g).replace('-','−')+': kiri = '+fs(l)+', kanan = '+fs(r)+(same?'. Seimbang!':vl(l)>vl(r)?'. Kiri lebih berat, coba x yang lebih kecil.':'. Kanan lebih berat, coba x yang lebih besar.'),same);
+ rec('guess',fs(g)+(same?' benar':' belum'));const A=fwd(E0.L,g,'bag',1),B2=fwd(E0.R,g,'un',0);nl([A,B2],'Atas (kiri) berakhir di '+nn(A.pts[2])+', bawah (kanan) di '+nn(B2.pts[2])+(same?'. Sama, jadi seimbang.':'. Berbeda, jadi belum seimbang.'))}
+const sg=v=>(v[0]<0?'−':'+')+fs(F(Math.abs(v[0]),v[1]));
+const nn=v=>(Number.isInteger(v)?''+v:''+Math.round(v*100)/100).replace('-','−');
+function fwd(s,g,c,u){const A=vl(s[0]),B=vl(s[1]),x=vl(g);return{c,u,pts:[x,A*x,A*x+B],labs:[A==0||A==1?null:'×'+fs(s[0]).replace('-','−'),B==0?null:sg(s[1])]}}
+function nl(P,note){
+ const all=[0];P.forEach(p=>all.push(...p.pts));let lo=Math.min(...all),hi=Math.max(...all);
+ const pd=Math.max(2,(hi-lo)*.1);lo-=pd;hi+=pd;const y=110,sx=v=>20+(v-lo)/(hi-lo)*560;
+ const st=[1,2,5,10,20,50,100,200,500,1000].find(k=>(hi-lo)/k<=20)||1000;
+ const T=(x,yy,t)=>'<text x="'+x+'" y="'+yy+'" font-size="11" text-anchor="middle" fill="currentColor">'+t+'</text>';
+ let s='<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="currentColor"/></marker></defs><line x1="20" y1="'+y+'" x2="580" y2="'+y+'" stroke="currentColor"/>';
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+='<line x1="'+sx(v)+'" x2="'+sx(v)+'" y1="'+(y-5)+'" y2="'+(y+5)+'" stroke="currentColor"/>'+T(sx(v),y+20,nn(v));
+ P.forEach(p=>{const d=p.u?-1:1,col='var(--'+p.c+')';
+  [0,1].forEach(i=>{if(p.labs[i]==null)return;const a=sx(p.pts[i]),b=sx(p.pts[i+1]),h=i?62:36;if(Math.abs(a-b)<1)return;
+   s+='<path d="M'+a+','+y+' Q'+(a+b)/2+','+(y+d*2*h)+' '+b+','+y+'" fill="none" style="stroke:'+col+'" stroke-width="2.5" marker-end="url(#ah)"/>'+T((a+b)/2,y+d*h+(d<0?-5:14),p.labs[i])});
+  s+='<circle cx="'+sx(p.pts[0])+'" cy="'+y+'" r="4" fill="currentColor"/>';
+  const e=sx(p.pts[2]);s+='<circle cx="'+e+'" cy="'+y+'" r="6" style="fill:'+col+'"/>'+T(e,d<0?y+36:y-12,nn(p.pts[2]))});
+ if(P.length>1&&Math.abs(P[0].pts[2]-P[1].pts[2])<1e-9)s+='<circle cx="'+sx(P[0].pts[2])+'" cy="'+y+'" r="12" fill="none" style="stroke:var(--ok)" stroke-width="3"/>';
+ $('#nl').innerHTML=s;$('#nlt').textContent=note}
+$('#bk').onclick=()=>{const a=E0.L[0],b=E0.L[1],A=vl(a),B=vl(b),D=vl(E0.R[1]);
+ if(!(vl(E0.R[0])==0&&A!=0)){msg('Jalan mundur tersedia untuk soal berbentuk ax + b = c.');return}
+ nl([{c:'ok',u:1,pts:[D,D-B,(D-B)/A],labs:[B==0?null:sg(F(-b[0],b[1])),A==1?null:'÷'+fs(a)]}],'Mulai dari ruas kanan, lalu balik tiap lompatan: lawan dari tambah adalah kurang, lawan dari kali adalah bagi. Ujungnya adalah x.');rec('number_line_back','')};
+$('#ap').onclick=apply;$('#mp').onclick=muldiv;$('#un').onclick=undo;$('#gc').onclick=guess;
+$('#nw').onclick=newItem;$('#hide').onchange=()=>{rec('toggle_balance',$('#hide').checked?'hide':'show');draw()};
+$('#lv').onchange=newItem;
+$('#rs').onclick=()=>{E=cp(E0);stack=[];steps=[];msg('');rec('reset','');draw()};
+$('#go').onclick=()=>{const v=['#oa','#ob','#oc','#od'].map(s=>pf($(s).value));
+ if(v.some(x=>!x||x[1]!=1)){msg('Isi keempat kotak dengan bilangan bulat.');return}start(...v.map(x=>x[0]))};
+$('#sv').onclick=()=>{['r1','r2','r3'].forEach(k=>{const t=$('#'+k).value.trim();if(t)rec('reflect_'+k,t.replace(/\s+/g,' '))});msg('Refleksi tersimpan. Terima kasih!',true)};
+$('#sy').textContent=ENDPOINT?'':'Mode uji: jawabanmu belum dikirim ke guru.';
+newItem();
+</script></body></html>
