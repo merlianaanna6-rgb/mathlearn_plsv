@@ -21,7 +21,17 @@ main{max-width:1150px;margin:28px auto;padding:0 18px 60px}.page{display:none}.p
  <div class="top"><div class="brand">MATH<span>LEARN</span> ✦</div><small>Media Pembelajaran Matematika · SMP/MTs</small></div>
  <div class="hero"><div><span class="pill">KELAS VII · ALJABAR</span><h1>Persamaan Linear<br>Satu Variabel</h1><p>Mulai dari masalah sehari-hari, gunakan cara berpikir aritmatik, lalu temukan sendiri bagaimana simbol aljabar membantu kita.</p><button class="btn" onclick="showPage('tujuan')">Mulai belajar&nbsp; →</button></div><div class="hero-card"><div style="font-size:12px;opacity:.8">TANTANGAN HARI INI</div><div class="equation">2x + 4 = 12</div><div style="opacity:.9">Berapa nilai x?</div></div></div>
 </header>
-<nav><div class="navinner">
+<style>
+.navtoggle{display:none}
+@media(max-width:760px){
+.navtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;background:#fff;padding:13px 18px;font:inherit;font-weight:750;color:#1d4ed8;cursor:pointer}
+.navtoggle .bars{font-size:16px}
+.navinner{display:none!important;flex-direction:column;gap:2px!important;padding:4px 12px 12px!important;max-height:70vh;overflow-y:auto!important}
+nav.open .navinner{display:flex!important}
+.navinner button{text-align:left;width:100%;padding:12px 14px!important;font-size:16px}
+}
+</style>
+<nav id="mainNav"><button class="navtoggle" type="button" aria-expanded="false" aria-controls="navList" onclick="toggleNav()"><span id="navCurrent">⌂ Beranda</span><span class="bars">☰ Menu</span></button><div class="navinner" id="navList">
 <button class="active" data-page="beranda" onclick="showPage('beranda')">⌂ Beranda</button>
 <button data-page="tujuan" onclick="showPage('tujuan')">◎ Tujuan</button>
 <button data-page="materi" onclick="showPage('materi')">▤ Materi</button>
@@ -99,7 +109,8 @@ main{max-width:1150px;margin:28px auto;padding:0 18px 60px}.page{display:none}.p
 <script src="sheets-config.js"></script>
 <script>
 const done={materi:false,latihan:false,evaluasi:false};
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navinner button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+function toggleNav(force){const n=document.getElementById('mainNav');const open=typeof force==='boolean'?force:!n.classList.contains('open');n.classList.toggle('open',open);n.querySelector('.navtoggle').setAttribute('aria-expanded',open)}
+function showPage(id){toggleNav(false);const nb=document.querySelector('.navinner button[data-page="'+id+'"]');if(nb)document.getElementById('navCurrent').textContent=nb.textContent;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navinner button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
 function markDone(k){done[k]=true;updateProgress()}
 function updateProgress(){let n=Object.values(done).filter(Boolean).length;document.getElementById('overallProgress').style.width=(n/3*100)+'%';document.getElementById('progressText').textContent=n+' dari 3 tahap selesai: materi, latihan, dan evaluasi.';let a=document.getElementById('dashStages');if(a)a.textContent=n+'/3';let b=document.getElementById('dashStars');if(b)b.textContent=stars;let c=document.getElementById('dashScore');if(c)c.textContent=lastExam===null?'Belum ada':lastExam+'/100';let d=document.getElementById('dashChecklist');if(d)d.textContent=['materi','latihan','evaluasi'].map(k=>(done[k]?'✅ ':'⬜ ')+k).join(' · ')}
 function showDiscoveryFeedback(n,html){const el=document.getElementById('discoveryFb'+n);el.innerHTML=html;el.style.display='block'}
