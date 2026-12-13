@@ -37,7 +37,7 @@ Kirim URL `/exec` tadi ke Claude, atau isi sendiri:
 3. Lihat spreadsheet: muncul lembar **Rekap** (satu baris per siswa, selalu nilai terbaru) dan **Riwayat** (setiap pengiriman tercatat).
 
 ## Catatan
-- Kolom: waktu, nama, kelas, penemuan konsep, latihan (%), evaluasi (%), tuntas (KKM 75), bintang, skor tiap level game, refleksi siswa.
+- Kolom: waktu, nama, kelas, penemuan konsep, latihan (%), evaluasi (%) percobaan terakhir, tuntas (KKM 75), bintang, skor tiap level game, refleksi siswa, evaluasi (%) percobaan pertama, dan jumlah percobaan evaluasi.
 - Jika skrip diubah, terbitkan ulang lewat **Terapkan → Kelola deployment → Edit → Versi baru**, agar URL tetap sama.
 - Siapa pun yang tahu URL `/exec` bisa mengirim data ke spreadsheet, tetapi tidak bisa membaca isinya. Spreadsheet hanya bisa dibuka oleh Anda dan orang yang Anda bagikan.
 - Hasil juga tetap tersimpan di browser siswa dan bisa diunduh sebagai .json dari menu Dashboard.
