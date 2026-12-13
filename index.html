@@ -142,7 +142,7 @@ const exam=[
 {q:'Jika 3(x − 2) = 12, nilai x adalah ...',o:['2','4','6','10'],a:2,e:'Bagi kedua ruas dengan 3: x − 2 = 4, jadi x = 6.'},
 {q:'Penyelesaian x/4 + 2 = 5 adalah ...',o:['3','7','12','28'],a:2,e:'Kurangi 2: x/4 = 3. Kalikan 4: x = 12.'},
 {q:'Umur Budi 3 tahun lebih tua dari Andi. Jumlah umur mereka 27 tahun. Jika umur Andi x, persamaannya ...',o:['x + 3 = 27','2x + 3 = 27','3x = 27','2x − 3 = 27'],a:1,e:'Umur Andi x, umur Budi x + 3. Jumlahnya x + x + 3 = 2x + 3 = 27.'},
-{q:'Dari soal umur Andi dan Budi (2x + 3 = 27), umur Andi adalah ...',o:['10 tahun','12 tahun','15 tahun','24 tahun'],a:1,e:'2x = 24, jadi x = 12. Umur Andi 12 tahun.'},
+{q:'Umur Budi 3 tahun lebih tua dari Andi, dan jumlah umur mereka 27 tahun. Umur Andi adalah ...',o:['10 tahun','12 tahun','15 tahun','24 tahun'],a:1,e:'Misalkan umur Andi x: x + (x + 3) = 27, 2x = 24, jadi x = 12. Umur Andi 12 tahun.'},
 {q:'Keliling persegi panjang dengan panjang (x + 5) cm dan lebar x cm adalah 38 cm. Nilai x adalah ...',o:['5','7','12','14'],a:1,e:'2(x + 5) + 2x = 38, maka 4x + 10 = 38, 4x = 28, x = 7.'},
 {q:'Persamaan yang setara dengan 2x + 6 = 14 adalah ...',o:['2x = 20','x + 3 = 7','x + 6 = 7','2x = 8 + 6'],a:1,e:'Membagi kedua ruas dengan 2 menghasilkan x + 3 = 7, yang setara.'},
 {q:'Rina membeli 2 buku seharga x rupiah per buku dan membayar Rp30.000. Ia menerima kembalian Rp6.000. Harga satu buku adalah ...',o:['Rp12.000','Rp15.000','Rp18.000','Rp24.000'],a:0,e:'2x + 6.000 = 30.000, maka 2x = 24.000 dan x = 12.000.'}
@@ -165,6 +165,8 @@ const gameSets=[
 [{q:'2x + 3 = 13. Nilai x?',o:['4','5','8'],a:1,h:'Kurangi 3, lalu bagi 2.',e:'2x = 10, jadi x = 5.'},{q:'5x − 4 = 16. Nilai x?',o:['3','4','5'],a:1,h:'Tambahkan 4, lalu bagi 5.',e:'5x = 20, jadi x = 4.'},{q:'3x + 7 = 25. Nilai x?',o:['5','6','7'],a:1,h:'Kurangi 7, lalu bagi 3.',e:'3x = 18, jadi x = 6.'}],
 [{q:'2(x + 4) = 18. Nilai x?',o:['4','5','6'],a:1,h:'Bagi kedua ruas dengan 2.',e:'x + 4 = 9, jadi x = 5.'},{q:'3x + 2 = 23. Nilai x?',o:['5','7','9'],a:1,h:'Kurangi 2, lalu bagi 3.',e:'3x = 21, jadi x = 7.'},{q:'4 − 2x = −8. Nilai x?',o:['4','6','8'],a:1,h:'Kurangi 4, lalu bagi −2.',e:'−2x = −12, jadi x = 6.'}]
 ];
+// Acak urutan pilihan game agar jawaban benar tidak selalu di posisi yang sama
+gameSets.forEach(set=>set.forEach(q=>{const right=q.o[q.a];for(let k=q.o.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[q.o[k],q.o[j]]=[q.o[j],q.o[k]]}q.a=q.o.indexOf(right)}));
 function startGame(l){gameLevel=l;gameIndex=0;gameScore=0;document.getElementById('gameTitle').textContent=['Level 1 · Pemula','Level 2 · Penjelajah','Level 3 · Ahli'][l];renderGame()}
 function renderGame(){let area=document.getElementById('gameArea');if(gameIndex>=gameSets[gameLevel].length){area.innerHTML=`<div class="callout"><h3>🎉 Level selesai!</h3><p>Skor level: ${gameScore}/3</p><button class="btn" onclick="startGame(${Math.min(gameLevel+1,2)})" ${gameLevel===2?'disabled':''}>Level berikutnya</button></div>`;return}let q=gameSets[gameLevel][gameIndex];area.innerHTML=`<p class="muted">Tantangan ${gameIndex+1} dari 3 · Skor ${gameScore}</p><div class="progress"><div style="width:${gameIndex/3*100}%"></div></div><h3>${q.q}</h3>${q.o.map((v,i)=>`<button class="game-choice" onclick="answerGame(${i})">${String.fromCharCode(65+i)}. ${v}</button>`).join('')}<button class="btn secondary" onclick="hintGame()">💡 Petunjuk</button><div id="gameFeedback"></div>`}
 function hintGame(){document.getElementById('gameFeedback').innerHTML=`<div class="hint">Petunjuk: ${gameSets[gameLevel][gameIndex].h}</div>`}
